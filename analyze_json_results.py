@@ -63,14 +63,7 @@ DEFAULT_REFERENCE = "TabICL"
 # Stable model ordering for manuscript outputs.
 MODEL_ORDER = ["TabICL", "XGB", "SVR", "KNN", "LR", "ExtraTrees", "RF", "MLP"]
 
-# Colorblind-safe fixed palette, stable across every figure.
-MODEL_COLORS = {
-    "TabICL": "#0072B2", "XGB": "#E69F00", "SVR": "#0072B2",
-    "KNN": "#009E73", "LR": "#D55E00", "ExtraTrees": "#CC79A7",
-    "RF": "#56B4E9", "MLP": "#F0E442",
-}
-plt.rcParams["axes.prop_cycle"] = plt.cycler(
-    color=list(MODEL_COLORS.values()))
+# No fixed palette is imposed: Matplotlib's default color cycle is used.
 MODEL_MARKERS = {
     "TabICL": "o", "XGB": "s", "SVR": "^", "KNN": "D", "LR": "v",
     "ExtraTrees": "P", "RF": "X", "MLP": "*"
@@ -312,22 +305,17 @@ def save_figure(fig, base: Path):
 def set_publication_rc():
     plt.rcParams.update({
         "font.family": "sans-serif",
-        "font.size": 10,
+        "font.size": 9,
         "axes.labelsize": 10,
         "axes.titlesize": 10,
-        "xtick.labelsize": 9,
-        "ytick.labelsize": 9,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
         "legend.fontsize": 8,
         "figure.dpi": 120,
         "savefig.dpi": 600,
         "axes.spines.top": False,
         "axes.spines.right": False,
-        "axes.grid": True,
-        "grid.alpha": 0.25,
-        "grid.linewidth": 0.6,
-        "lines.linewidth": 1.6,
-        "lines.markersize": 6,
-        "legend.frameon": False,
+        "axes.grid": False,
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
     })
@@ -696,7 +684,7 @@ def plot_heatmaps(summary, dirs, manifest):
 
             fig, ax = plt.subplots(figsize=(max(5.0, .8 * len(cols) + 2),
                                             max(2.5, .38 * len(pivot) + 1.6)))
-            im = ax.imshow(pivot.values, aspect="auto", interpolation="nearest", cmap="viridis")
+            im = ax.imshow(pivot.values, aspect="auto", interpolation="nearest")
             ax.set_xticks(np.arange(len(cols)), labels=cols, rotation=45, ha="right")
             ax.set_yticks(np.arange(len(pivot.index)), labels=[str(x) for x in pivot.index])
             ax.set_xlabel("Model")
@@ -739,7 +727,7 @@ def plot_forest(best, dirs, manifest, ci):
 
         fig, ax = plt.subplots(figsize=(7.2, max(3.0, .30 * len(z) + 1.3)))
         ax.axvline(0, linewidth=1, linestyle="--")
-        ax.errorbar(mean, y, xerr=[mean - lo, hi - mean], color="#0072B2" if mean >= 0 else "#D55E00", ecolor="#0072B2" if mean >= 0 else "#D55E00",
+        ax.errorbar(mean, y, xerr=[mean - lo, hi - mean],
                     fmt="o", capsize=2.5, linewidth=1)
         ax.set_yticks(y, labels=labels)
         ax.invert_yaxis()
@@ -781,16 +769,7 @@ def plot_paired_runs(pairs, dirs, manifest, reference_model):
                 # show paired deltas directly; zero means tie.
                 vals = tg["delta_r2"].to_numpy(float)
                 jitter = np.linspace(-.035, .035, len(vals)) if len(vals) > 1 else np.array([0.0])
-                color = MODEL_COLORS.get(comp, "#0072B2")
-                ax.boxplot(vals, positions=[x0], widths=.09,
-                           patch_artist=True, showfliers=False,
-                           boxprops=dict(facecolor=color, alpha=.25,
-                                         color=color),
-                           medianprops=dict(color=color, linewidth=1.6),
-                           whiskerprops=dict(color=color),
-                           capprops=dict(color=color))
                 ax.scatter(np.full(len(vals), x0) + jitter, vals, s=12, alpha=.55,
-                           color=color,
                            marker=MODEL_MARKERS.get(comp, "o"), label=comp if t == targets[0] else None)
                 ax.plot([x0-.05, x0+.05], [np.nanmean(vals), np.nanmean(vals)], linewidth=2)
         ax.axhline(0, linestyle="--", linewidth=1)
@@ -826,19 +805,8 @@ def plot_depth(depth, dirs, manifest):
     for (exp, ds), g in agg.groupby(["experiment", "dataset"]):
         z = g.sort_values("depth")
         fig, ax = plt.subplots(figsize=(5.8, 3.8))
-        raw = depth[(depth["experiment"] == exp)
-                    & (depth["dataset"] == ds)]
-        box_data = [raw[raw["depth"] == d]["r2_mean"].dropna()
-                    for d in z["depth"]]
-        ax.boxplot(box_data, positions=z["depth"], widths=.55,
-                   patch_artist=True, showfliers=False,
-                   boxprops=dict(facecolor="#0072B2", alpha=.22,
-                                 color="#0072B2"),
-                   medianprops=dict(color="#D55E00", linewidth=1.6),
-                   whiskerprops=dict(color="#0072B2"),
-                   capprops=dict(color="#0072B2"))
         ax.errorbar(z["depth"], z["r2_mean"], yerr=z["r2_sd_across_targets"],
-                    marker="o", capsize=3, color="#0072B2")
+                    marker="o", capsize=3)
         ax.set_xlabel("Network depth (hidden layers)")
         ax.set_ylabel("Mean $R^2$ across targets")
         ax.set_title(f"{ds}: neural depth sensitivity")
