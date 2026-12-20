@@ -28,8 +28,8 @@ the run manifest: K10 and Ks have 451 rows each and Ksat has 718.
 From the repository root, with `klotar.xlsx` and `mehdi.xlsx` in
 `data/raw/`:
 
-    python3 papers/02_foundation_conductivity/scripts/run_all.py --dry-run
-    python3 papers/02_foundation_conductivity/scripts/run_all.py --threads 4
+    python3 scripts/run_all_paper02.py --dry-run
+    python3 scripts/run_all_paper02.py --threads 4
 
 This runs the conductivity benchmark on K10, Ks and Ksat, writing
 metrics, summary, predictions and manifest to

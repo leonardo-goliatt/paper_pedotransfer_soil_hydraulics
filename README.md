@@ -86,10 +86,10 @@ Place the raw files in `data/raw/`: `datacovariate.xlsx` and
 conductivity. Then, from the repository root:
 
     python3 scripts/00_limpeza_dados.py
-    python3 papers/01_depth_failure_retention/scripts/run_all.py --threads 4
-    python3 papers/02_foundation_conductivity/scripts/run_all.py --threads 4
+    python3 scripts/run_all_paper01.py --threads 4
+    python3 scripts/run_all_paper02.py --threads 4
 
-Each `run_all.py` accepts `--dry-run` to print its commands first.
+Each run_all script accepts `--dry-run` to print its commands first.
 Paper 01 run_all cleans the data and runs the foundation arm on the
 cleaned retention datasets, writing to
 `papers/01_depth_failure_retention/results/`. Paper 02 run_all runs

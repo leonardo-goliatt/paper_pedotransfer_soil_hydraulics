@@ -29,8 +29,8 @@ Denmark. Clean rerun protocol declared in
 From the repository root, with `datacovariate.xlsx` and `data.xlsx`
 in `data/raw/`:
 
-    python3 papers/01_depth_failure_retention/scripts/run_all.py --dry-run
-    python3 papers/01_depth_failure_retention/scripts/run_all.py --threads 4
+    python3 scripts/run_all_paper01.py --dry-run
+    python3 scripts/run_all_paper01.py --threads 4
 
 This cleans the data into `data/processed/` and runs the foundation
 arm on Amazon, Brazil and Denmark, writing metrics, summary,
