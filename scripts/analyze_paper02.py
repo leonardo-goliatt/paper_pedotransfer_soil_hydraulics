@@ -173,6 +173,8 @@ def main() -> int:
                 "win_rate": float(np.mean(d_r2 > 0)),
                 "wilcoxon_p": pval, "rank_biserial": r_rb,
                 "shapiro_p_delta": float(stats.shapiro(d_r2).pvalue),
+                "ks_2samp_p": float(stats.ks_2samp(
+                    ref.loc[common, "R2"], ctrl.loc[common, "R2"]).pvalue),
             })
     paired = pd.DataFrame(paired_rows)
     paired["wilcoxon_p_holm"] = holm(paired["wilcoxon_p"].fillna(1).tolist())
