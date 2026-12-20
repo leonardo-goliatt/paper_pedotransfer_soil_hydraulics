@@ -34,3 +34,14 @@ From the repository root, with `klotar.xlsx` and `mehdi.xlsx` in
 This runs the conductivity benchmark on K10, Ks and Ksat, writing
 metrics, summary, predictions and manifest to
 `results/tabicl_conductivity/`.
+
+## Analysis products
+
+After the benchmark run, generate tables, figures and statistical
+tests for the manuscript:
+
+    python3 scripts/analyze_paper02.py
+
+Outputs land in `papers/02_foundation_conductivity/analysis/`, with
+LaTeX tables ready to include, figures in PDF and PNG, paired tests
+with Holm correction and a report with captions and caveats.
