@@ -128,7 +128,13 @@ def main():
     if mehdi.exists():
         cols = ["Clay", "Silt", "Sand", "dg", "Sg", "OC", "Db",
                 "Ksat", "WC_s"]
-        dfm = pd.read_excel(mehdi, sheet_name="Metadata", header=1)[cols]
+        dfm_all = pd.read_excel(mehdi, sheet_name="Metadata", header=1)
+        complete = dfm_all.dropna(subset=cols)
+        print(f"Ksat planilha inteira: {len(complete)} linhas completas "
+              f"nas colunas do modelo, "
+              f"{complete.drop_duplicates().shape[0]} unicas em todas "
+              f"as {complete.shape[1]} colunas")
+        dfm = dfm_all[cols]
         r = audit("Ksat", str(mehdi), [c for c in cols if c != "Ksat"],
                   df=dfm, targets=["Ksat"])
         results.append(r)
