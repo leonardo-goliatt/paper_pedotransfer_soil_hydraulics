@@ -1,4 +1,4 @@
-"""Auditoria de duplicatas das bases Brazil, Denmark e Amazon.
+"""Auditoria de duplicatas de retencao e condutividade.
 
 Uso, na raiz do repo paper_dl_pedotransfer_function:
     python3 auditoria_duplicatas.py
@@ -43,11 +43,14 @@ def contamination(groups, test_frac=0.3):
     return expected / total if total else 0.0
 
 
-def audit(name, path, inputs):
-    df = pd.read_excel(path, sheet_name=name)
+def audit(name, path, inputs, df=None, targets=None):
+    if df is None:
+        df = pd.read_excel(path, sheet_name=name)
     raw_rows = len(df)
     df = df.dropna()
-    targets = [c for c in df.columns if c not in inputs]
+    if targets is None:
+        targets = [c for c in df.columns if c not in inputs]
+    df = df[inputs + targets]
 
     full_groups = df.groupby(list(df.columns), dropna=False).size()
     input_groups = df.groupby(inputs, dropna=False).size()
@@ -85,9 +88,7 @@ def audit(name, path, inputs):
         "contaminacao_esperada_teste_70_30": round(
             contamination(full_groups.tolist()), 4),
         "linhas_com_violacao_monotonicidade": mono,
-        "ausentes_por_coluna": {c: int(v) for c, v in
-                                pd.read_excel(path, sheet_name=name)
-                                .isna().sum().items() if v},
+        "ausentes_por_coluna": {},
     }
 
 
@@ -105,6 +106,40 @@ def main():
               f"multiplicidade maxima {r['multiplicidade_maxima']}, "
               f"contaminacao esperada do teste "
               f"{r['contaminacao_esperada_teste_70_30']:.1%}")
+    # Condutividade: K10 e Ks do Klotar, Ksat do Mehdi.
+    klotar = Path("data/raw/klotar.xlsx")
+    if klotar.exists():
+        dfk = pd.read_excel(klotar)
+        dfk.columns = [c.replace("Ku", "K10") for c in dfk.columns]
+        inputs_k = [c for c in dfk.columns if c not in ("K10", "Ks")]
+        for target in ("K10", "Ks"):
+            r = audit(target, str(klotar), inputs_k,
+                      df=dfk.copy(), targets=[target])
+            results.append(r)
+            print(f"{target}: {r['linhas_sem_ausentes']} linhas, "
+                  f"{r['linhas_unicas_completas']} unicas, "
+                  f"{r['excedentes_completos']} excedentes, "
+                  f"multiplicidade maxima {r['multiplicidade_maxima']}, "
+                  f"contaminacao esperada do teste "
+                  f"{r['contaminacao_esperada_teste_70_30']:.1%}")
+    else:
+        print(f"K10/Ks: arquivo nao encontrado, {klotar}")
+    mehdi = Path("data/raw/mehdi.xlsx")
+    if mehdi.exists():
+        cols = ["Clay", "Silt", "Sand", "dg", "Sg", "OC", "Db",
+                "Ksat", "WC_s"]
+        dfm = pd.read_excel(mehdi, sheet_name="Metadata", header=1)[cols]
+        r = audit("Ksat", str(mehdi), [c for c in cols if c != "Ksat"],
+                  df=dfm, targets=["Ksat"])
+        results.append(r)
+        print(f"Ksat: {r['linhas_sem_ausentes']} linhas, "
+              f"{r['linhas_unicas_completas']} unicas, "
+              f"{r['excedentes_completos']} excedentes, "
+              f"multiplicidade maxima {r['multiplicidade_maxima']}, "
+              f"contaminacao esperada do teste "
+              f"{r['contaminacao_esperada_teste_70_30']:.1%}")
+    else:
+        print(f"Ksat: arquivo nao encontrado, {mehdi}")
     Path("auditoria_duplicatas.json").write_text(
         json.dumps(results, indent=2, ensure_ascii=False),
         encoding="utf-8")
