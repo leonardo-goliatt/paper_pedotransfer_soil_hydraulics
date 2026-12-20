@@ -51,7 +51,9 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVR
 
-ROOT = Path(__file__).resolve().parents[1]  # raiz do repo
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from run_record import write_record  # raiz do repo
 CHECKPOINT = "tabicl-regressor-v2-20260212.ckpt"
 
 
@@ -271,6 +273,20 @@ def main() -> int:
                          "y_pred": float(p)}
                         for i, p in zip(te, y_pred)
                     )
+                    write_record(
+                        args.output / "records",
+                        experiment="paper02_conductivity_benchmark", dataset=name, target=target,
+                        model=model_name, seed=seed,
+                        feature_names=d["features"],
+                        selected_features=d["features"],
+                        model_params=json.loads(row["best_params"]),
+                        metrics={k: row[k] for k in
+                                  ("R2", "R", "RMSE", "MAE", "bias",
+                                   "n_negative")},
+                        seconds=elapsed, train_rows=tr.tolist(),
+                        test_rows=te.tolist(), y_true=y[te],
+                        y_pred=y_pred,
+                        extra={"reference": d.get("reference")})
                     done += 1
                     print(f"[{done}/{total_fits}] {name} {target} {model_name} "
                           f"seed{seed} R2={row['R2']:.3f} RMSE={row['RMSE']:.4f}")
