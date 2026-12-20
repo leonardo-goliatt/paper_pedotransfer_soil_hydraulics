@@ -1,0 +1,14 @@
+{
+  "datasets": [
+    "Amazon"
+  ],
+  "depths": [
+    1,
+    4
+  ],
+  "repeats": 1,
+  "epochs_max": 50,
+  "recipe": "corrected",
+  "tensorflow": "2.10.0",
+  "fits_total": 10
+}

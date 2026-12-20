@@ -1,0 +1,3 @@
+dataset,depth,recipe,fits,r2_macro_mean,r2_macro_median,r2_macro_std,zero_pred_mean,seconds_mean
+Amazon,1,corrected,5,0.6935783001861815,0.72917171292781,0.0631700930550423,0.0,1.424
+Amazon,4,corrected,5,0.814794969647201,0.8305235169989338,0.03939171472094771,0.0,1.254
