@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "experiment": "paper01_retention_benchmark",
-  "created_at_utc": "2026-12-20T03:21:46.675083+00:00",
+  "created_at_utc": "2026-12-20T03:37:00.067796+00:00",
   "dataset_name": "Amazon",
   "dataset_file": null,
   "dataset_sha256": null,
@@ -371,7 +371,7 @@
     "residual_interval_95_width": 0.0455788883426823
   },
   "feature_importance": null,
-  "seconds": 1.0342373847961426,
+  "seconds": 0.9452939033508301,
   "environment": {
     "python": "3.12.3",
     "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39"

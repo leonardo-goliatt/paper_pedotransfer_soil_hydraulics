@@ -1,0 +1,111 @@
+{
+  "script": "tabicl_retention.py",
+  "checkpoint": "tabicl-regressor-v2-20260212.ckpt",
+  "datasets": {
+    "Amazon": {
+      "n": 192,
+      "features": [
+        "Clay",
+        "Sand",
+        "BD",
+        "PR",
+        "GMD",
+        "MWD",
+        "OM",
+        "CEC",
+        "T0"
+      ],
+      "targets": [
+        "T10",
+        "T060",
+        "T100",
+        "T330",
+        "T1000",
+        "T3000",
+        "T5000",
+        "T15000"
+      ],
+      "reference": "10.2136/vzj2019.06.0063; data.mendeley.com/datasets/c6zgvgtkyc/1"
+    },
+    "Brazil": {
+      "n": 833,
+      "features": [
+        "OM",
+        "S",
+        "Si",
+        "Cl",
+        "BD"
+      ],
+      "targets": [
+        "T0.6",
+        "T1",
+        "T3",
+        "T5",
+        "T10",
+        "T20",
+        "T150"
+      ],
+      "reference": "10.2136/vzj2019.06.0063; data.mendeley.com/datasets/c6zgvgtkyc/1"
+    },
+    "Denmark": {
+      "n": 185,
+      "features": [
+        "OM",
+        "S",
+        "Si",
+        "Cl",
+        "BD"
+      ],
+      "targets": [
+        "T0.1",
+        "T1",
+        "T10",
+        "T150"
+      ],
+      "reference": "10.2136/vzj2019.06.0063; data.mendeley.com/datasets/c6zgvgtkyc/1"
+    }
+  },
+  "models": [
+    "TabICL",
+    "LR",
+    "SVR",
+    "KNN",
+    "XGB"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "test_size": 0.3,
+  "model_seed": 42,
+  "ensemble": 8,
+  "device": "cpu",
+  "threads": 4,
+  "versions": {
+    "tabicl": "?",
+    "torch": "2.13.0+cu130",
+    "sklearn": "1.10.0",
+    "xgboost": "3.4.1",
+    "pandas": "2.2.3",
+    "numpy": "2.5.5"
+  },
+  "python": "3.12.3"
+}
