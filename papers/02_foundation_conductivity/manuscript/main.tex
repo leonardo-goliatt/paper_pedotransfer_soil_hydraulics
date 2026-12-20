@@ -44,7 +44,10 @@ promise strong regression without dataset specific training, through
 in context learning over the training rows, with early soil evidence
 from zero shot TabPFN inference \cite{tabpfnsoil2026}.
 
-This paper tests that promise under a paired protocol. Every model
+The novelty is a paired audit: foundation model against tuned
+controls on identical grouped partitions, with cost, stability and
+small dataset limits declared beside accuracy. This paper tests
+that promise under a paired protocol. Every model
 sees identical partitions, controls receive inner cross validation
 tuning, cost is reported beside accuracy, and duplicate auditing
 precedes any claim.
@@ -136,9 +139,20 @@ $\log_{10} K_{sat}$ & 0.761 (0.036) & 0.585 (0.057)
 \end{tabular}
 \end{table}
 
-% TODO: paired table, performance index, Taylor figure, uncertainty
-% figure, observed against predicted, residuals, cost figure,
-% expensive input ablation and Sanga Ellert holdout audit.
+\begin{figure}[htbp]
+\centering
+\IfFileExists{../analysis/figures/paired_delta_forest.pdf}
+{\includegraphics[width=0.85\textwidth]
+{../analysis/figures/paired_delta_forest.pdf}}
+{\fbox{Paired delta figure pending clean grouped run}}
+\caption{Paired $R^2$ deltas for TabICL against each control, with
+bootstrap intervals across holdouts.}
+\label{fig:paired}
+\end{figure}
+
+% TODO: performance index, Taylor figure, uncertainty figure,
+% observed against predicted, residuals, cost figure, expensive
+% input ablation and Sanga Ellert holdout audit.
 
 \section{Discussion}
 

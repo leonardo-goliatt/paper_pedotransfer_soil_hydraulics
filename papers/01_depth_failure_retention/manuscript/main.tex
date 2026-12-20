@@ -48,7 +48,10 @@ partitions, inflating every metric while leaving the model unchanged,
 a failure mode documented across machine learning based science
 \cite{leakage2023}.
 
-This paper separates those risks. We audit duplicates before
+The novelty is experimental separation: duplicate audit, network
+depth and training failure are isolated on the same cleaned data,
+so each effect carries its own estimate. This paper separates
+those risks. We audit duplicates before
 splitting, clean the datasets, benchmark strong controls on identical
 partitions, and sweep network depth under declared recipes.
 
@@ -145,8 +148,16 @@ target, T0.1, is hardest for every model at $R^2$ 0.432, showing
 that five basic inputs explain little near saturation in that
 dataset.
 
-% TODO: depth curve figure, collapse ablation table, leakage dose
-% figure and transfer table.
+\begin{figure}[htbp]
+\centering
+\IfFileExists{../analysis/figures/depth_curve.pdf}
+{\includegraphics[width=0.85\textwidth]
+{../analysis/figures/depth_curve.pdf}}
+{\fbox{Depth curve figure pending experiment E1}}
+\caption{Macro $R^2$ by network depth under corrected and original
+recipes. Pending the declared depth sweep.}
+\label{fig:depth}
+\end{figure}
 
 \section{Discussion}
 
