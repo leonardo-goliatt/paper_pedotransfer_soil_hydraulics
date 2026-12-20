@@ -68,7 +68,13 @@ def clean(name: str, raw_dir: Path, out_dir: Path) -> dict:
     raw_path = raw_dir / filename
     if not raw_path.exists():
         raise FileNotFoundError(f"{name}: nao achei {raw_path}")
-    df = pd.read_excel(raw_path, sheet_name=sheet)
+    try:
+        df = pd.read_excel(raw_path, sheet_name=sheet)
+    except ValueError:
+        sheets = pd.ExcelFile(raw_path).sheet_names
+        raise SystemExit(
+            f"{name}: aba '{sheet}' nao encontrada em {raw_path}. "
+            f"Abas presentes: {sheets}. Arquivo copiado da pasta errada?")
     targets = [c for c in df.columns if c not in inputs]
     missing_cols = [c for c in inputs if c not in df.columns]
     if missing_cols:
