@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,6 +70,10 @@ def main() -> int:
     p.add_argument("--datasets", default="Amazon,Brazil,Denmark")
     p.add_argument("--depths", default="1,2,3,4,5,6,7,8,9,10,11,12")
     p.add_argument("--repeats", type=int, default=4)
+    p.add_argument("--protocol", choices=["kfold", "holdout"],
+                   default="kfold",
+                   help="holdout matches the TabICL benchmark: "
+                        "20 splits 70/30, seeds 0 to 19")
     p.add_argument("--epochs", type=int, default=5000)
     p.add_argument("--recipe", choices=["corrected", "original"],
                    default="corrected")
@@ -116,9 +120,22 @@ def main() -> int:
                        duplicates="drop")
         print(f"{name}: n={len(df)}, entradas={len(inputs)}, "
               f"alvos={len(targets)}")
-        for repeat in range(args.repeats):
-            skf = StratifiedKFold(5, shuffle=True, random_state=repeat)
-            for fold, (tr, te) in enumerate(skf.split(X, bins)):
+        if args.protocol == "holdout":
+            splits = []
+            for seed in range(20):
+                tr, te = train_test_split(
+                    np.arange(len(df)), test_size=0.3,
+                    random_state=seed)
+                splits.append((seed, 0, tr, te))
+        else:
+            splits = []
+            for repeat in range(args.repeats):
+                skf = StratifiedKFold(5, shuffle=True,
+                                      random_state=repeat)
+                for fold, (tr, te) in enumerate(skf.split(X, bins)):
+                    splits.append((repeat, fold, tr, te))
+        for repeat, fold, tr, te in splits:
+            if True:
                 for depth in depths:
                     key = (name, depth, repeat, fold, args.recipe)
                     if key in done:
