@@ -45,7 +45,8 @@ import pandas as pd
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import GridSearchCV, KFold, train_test_split
+from sklearn.model_selection import (GridSearchCV, GroupShuffleSplit,
+                                     KFold, train_test_split)
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -115,6 +116,19 @@ def read_mehdi() -> dict:
         "y": df[["Ksat"]].to_numpy(dtype=float),
         "reference": "10.3390/w14111729",
     }
+
+
+def read_processed(dataset: str) -> dict:
+    """Conductivity CSVs from data/processed, after deduplication."""
+    fn = ROOT / "data/processed" / f"{dataset.lower()}.csv"
+    df = pd.read_csv(fn)
+    target = {"K10": "K10", "Ks": "Ks", "Ksat": "log10_Ksat"}[dataset]
+    variables = [c for c in df.columns if c != target]
+    return {"name": dataset, "features": variables, "targets": [target],
+            "X": df[variables].to_numpy(dtype=float),
+            "y": df[[target]].to_numpy(dtype=float),
+            "reference": "processed, exact duplicates removed"}
+
 
 
 READERS = {
@@ -210,6 +224,10 @@ def main() -> int:
     p.add_argument("--offline", action="store_true",
                    help="nao baixar o checkpoint do TabICL")
     p.add_argument("--output", type=Path, default=ROOT / "papers/02_foundation_conductivity/results/tabicl_conductivity")
+    p.add_argument("--processed", action="store_true",
+                   help="le CSVs limpos de data/processed")
+    p.add_argument("--group-by-inputs", action="store_true",
+                   help="particao agrupada por vetor de entrada exato")
     p.add_argument("--dry-run", action="store_true",
                    help="so lista bases, alvos e numero de ajustes")
     args = p.parse_args()
@@ -228,7 +246,7 @@ def main() -> int:
     loaded = {}
     total_fits = 0
     for name in datasets:
-        d = READERS[name]()
+        d = read_processed(name) if args.processed and name in ("K10", "Ks", "Ksat") else READERS[name]()
         assert d["X"].shape[0] == d["y"].shape[0], name
         assert np.isfinite(d["X"]).all() and np.isfinite(d["y"]).all(), name
         loaded[name] = d
@@ -248,7 +266,16 @@ def main() -> int:
         d = loaded[name]
         idx = np.arange(d["X"].shape[0])
         for seed in seeds:
-            tr, te = train_test_split(idx, test_size=args.test_size, random_state=seed)
+            if args.group_by_inputs:
+                groups = pd.util.hash_pandas_object(
+                    pd.DataFrame(d["X"]), index=False).to_numpy()
+                splitter = GroupShuffleSplit(
+                    n_splits=1, test_size=args.test_size,
+                    random_state=seed)
+                tr, te = next(splitter.split(idx, groups=groups))
+            else:
+                tr, te = train_test_split(
+                    idx, test_size=args.test_size, random_state=seed)
             assert len(np.intersect1d(tr, te)) == 0
             for j, target in enumerate(d["targets"]):
                 y = d["y"][:, j]
