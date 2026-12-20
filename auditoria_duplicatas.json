@@ -1,0 +1,100 @@
+[
+  {
+    "base": "Brazil",
+    "arquivo": "data/raw/datacovariate.xlsx",
+    "linhas_brutas": 838,
+    "linhas_sem_ausentes": 838,
+    "entradas": [
+      "OM",
+      "S",
+      "Si",
+      "Cl",
+      "BD"
+    ],
+    "alvos": [
+      "T0.6",
+      "T1",
+      "T3",
+      "T5",
+      "T10",
+      "T20",
+      "T150"
+    ],
+    "linhas_unicas_completas": 833,
+    "excedentes_completos": 5,
+    "grupos_com_duplicata": 5,
+    "multiplicidade_maxima": 2,
+    "linhas_unicas_so_entradas": 833,
+    "excedentes_so_entradas": 5,
+    "linhas_unicas_arredondadas_6": 833,
+    "contaminacao_esperada_teste_70_30": 0.0084,
+    "linhas_com_violacao_monotonicidade": 2,
+    "ausentes_por_coluna": {}
+  },
+  {
+    "base": "Denmark",
+    "arquivo": "data/raw/datacovariate.xlsx",
+    "linhas_brutas": 464,
+    "linhas_sem_ausentes": 464,
+    "entradas": [
+      "OM",
+      "S",
+      "Si",
+      "Cl",
+      "BD"
+    ],
+    "alvos": [
+      "T0.1",
+      "T1",
+      "T10",
+      "T150"
+    ],
+    "linhas_unicas_completas": 185,
+    "excedentes_completos": 279,
+    "grupos_com_duplicata": 171,
+    "multiplicidade_maxima": 5,
+    "linhas_unicas_so_entradas": 185,
+    "excedentes_so_entradas": 279,
+    "linhas_unicas_arredondadas_6": 185,
+    "contaminacao_esperada_teste_70_30": 0.8221,
+    "linhas_com_violacao_monotonicidade": 4,
+    "ausentes_por_coluna": {}
+  },
+  {
+    "base": "Amazon",
+    "arquivo": "data/raw/data.xlsx",
+    "linhas_brutas": 192,
+    "linhas_sem_ausentes": 192,
+    "entradas": [
+      "Clay",
+      "Sand",
+      "BD",
+      "PR",
+      "GMD",
+      "MWD",
+      "OM",
+      "CEC",
+      "T0"
+    ],
+    "alvos": [
+      "T10",
+      "T060",
+      "T100",
+      "T330",
+      "T1000",
+      "T3000",
+      "T5000",
+      "T15000"
+    ],
+    "linhas_unicas_completas": 192,
+    "excedentes_completos": 0,
+    "grupos_com_duplicata": 0,
+    "multiplicidade_maxima": 1,
+    "linhas_unicas_so_entradas": 192,
+    "excedentes_so_entradas": 0,
+    "linhas_unicas_arredondadas_6": 192,
+    "contaminacao_esperada_teste_70_30": 0.0,
+    "linhas_com_violacao_monotonicidade": 6,
+    "ausentes_por_coluna": {}
+  }
+]

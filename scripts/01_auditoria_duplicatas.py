@@ -20,11 +20,11 @@ from pathlib import Path
 import pandas as pd
 
 BASES = {
-    "Brazil": ("data/data_pedotransfer/datacovariate.xlsx",
+    "Brazil": ("data/raw/datacovariate.xlsx",
                ["OM", "S", "Si", "Cl", "BD"]),
-    "Denmark": ("data/data_pedotransfer/datacovariate.xlsx",
+    "Denmark": ("data/raw/datacovariate.xlsx",
                 ["OM", "S", "Si", "Cl", "BD"]),
-    "Amazon": ("data/data_pedotransfer/data.xlsx",
+    "Amazon": ("data/raw/data.xlsx",
                ["Clay", "Sand", "BD", "PR", "GMD", "MWD", "OM", "CEC", "T0"]),
 }
 

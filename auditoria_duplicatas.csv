@@ -1,0 +1,4 @@
+base,arquivo,linhas_brutas,linhas_sem_ausentes,linhas_unicas_completas,excedentes_completos,grupos_com_duplicata,multiplicidade_maxima,linhas_unicas_so_entradas,excedentes_so_entradas,linhas_unicas_arredondadas_6,contaminacao_esperada_teste_70_30,linhas_com_violacao_monotonicidade
+Brazil,data/raw/datacovariate.xlsx,838,838,833,5,5,2,833,5,833,0.0084,2
+Denmark,data/raw/datacovariate.xlsx,464,464,185,279,171,5,185,279,185,0.8221,4
+Amazon,data/raw/data.xlsx,192,192,192,0,0,1,192,0,192,0.0,6
