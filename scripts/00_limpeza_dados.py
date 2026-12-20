@@ -110,6 +110,13 @@ def main() -> None:
     args = parser.parse_args()
 
     raw_dir, out_dir = Path(args.raw_dir), Path(args.out_dir)
+    missing = [fn for fn, _, _ in BASES.values()
+               if not (raw_dir / fn).exists()]
+    if missing:
+        raise SystemExit(
+            "Arquivos brutos faltando em " + str(raw_dir) + ": "
+            + ", ".join(sorted(set(missing)))
+            + ". Copie os xlsx para data/raw e rode de novo.")
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest = [clean(name, raw_dir, out_dir) for name in BASES]
     (out_dir / "manifest.json").write_text(
