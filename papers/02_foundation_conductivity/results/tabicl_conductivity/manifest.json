@@ -1,0 +1,104 @@
+{
+  "script": "tabicl_conductivity.py",
+  "checkpoint": "tabicl-regressor-v2-20260212.ckpt",
+  "datasets": {
+    "K10": {
+      "n": 451,
+      "features": [
+        "HOR",
+        "Sand",
+        "Silt",
+        "Clay",
+        "OM",
+        "BD",
+        "pf1",
+        "pf2",
+        "pf3",
+        "pf4.2"
+      ],
+      "targets": [
+        "K10"
+      ],
+      "reference": "10.5061/dryad.ph0b6k8; 10.2136/vzj2018.07.0141"
+    },
+    "Ks": {
+      "n": 451,
+      "features": [
+        "HOR",
+        "Sand",
+        "Silt",
+        "Clay",
+        "OM",
+        "BD",
+        "pf1",
+        "pf2",
+        "pf3",
+        "pf4.2"
+      ],
+      "targets": [
+        "Ks"
+      ],
+      "reference": "10.5061/dryad.ph0b6k8; 10.2136/vzj2018.07.0141"
+    },
+    "Ksat": {
+      "n": 718,
+      "features": [
+        "Clay",
+        "Silt",
+        "Sand",
+        "dg",
+        "Sg",
+        "OC",
+        "Db",
+        "WC_s"
+      ],
+      "targets": [
+        "log10_Ksat"
+      ],
+      "reference": "10.3390/w14111729"
+    }
+  },
+  "models": [
+    "TabICL",
+    "LR",
+    "SVR",
+    "KNN",
+    "XGB"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "test_size": 0.3,
+  "model_seed": 42,
+  "ensemble": 8,
+  "device": "cpu",
+  "threads": 4,
+  "versions": {
+    "tabicl": "?",
+    "torch": "2.13.0+cu130",
+    "sklearn": "1.10.0",
+    "xgboost": "3.4.1",
+    "pandas": "2.2.3",
+    "numpy": "2.5.5"
+  },
+  "python": "3.12.3"
+}
