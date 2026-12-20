@@ -15,3 +15,22 @@ Experiments: E1 foundation benchmark in scripts/tabicl_conductivity.py,
 E2 feature ablation, E3 holdout audit.
 
 Status: first complete run on raw data, duplicate audit pending.
+
+## What was done
+
+First complete foundation run on raw data: mean R2 of 0.784 on K10,
+0.473 on Ks and 0.761 on Ksat, leading every target against LR, SVR,
+KNN and XGBoost on the same 20 holdouts. Cardinality corrected from
+the run manifest: K10 and Ks have 451 rows each and Ksat has 718.
+
+## How to run
+
+From the repository root, with `klotar.xlsx` and `mehdi.xlsx` in
+`data/raw/`:
+
+    python3 papers/02_foundation_conductivity/scripts/run_all.py --dry-run
+    python3 papers/02_foundation_conductivity/scripts/run_all.py --threads 4
+
+This runs the conductivity benchmark on K10, Ks and Ksat, writing
+metrics, summary, predictions and manifest to
+`results/tabicl_conductivity/`.

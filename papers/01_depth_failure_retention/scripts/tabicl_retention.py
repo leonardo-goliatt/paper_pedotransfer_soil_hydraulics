@@ -51,7 +51,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVR
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3]  # raiz do repo
+PAPER = Path(__file__).resolve().parents[1]
 CHECKPOINT = "tabicl-regressor-v2-20260212.ckpt"
 
 
@@ -209,7 +210,7 @@ def main() -> int:
                    help="semente interna dos modelos, fixa entre holdouts")
     p.add_argument("--offline", action="store_true",
                    help="nao baixar o checkpoint do TabICL")
-    p.add_argument("--output", type=Path, default=ROOT / "results_tabicl_processed")
+    p.add_argument("--output", type=Path, default=PAPER / "results/tabicl_retention")
     p.add_argument("--dry-run", action="store_true",
                    help="so lista bases, alvos e numero de ajustes")
     args = p.parse_args()

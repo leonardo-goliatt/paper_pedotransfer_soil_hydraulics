@@ -59,3 +59,41 @@ Duplicate audit closed for the retention datasets. Foundation model
 run complete on raw data, with Denmark frozen as contaminated and the
 clean rerun on processed data pending. Conductivity duplicate audit
 pending. See `docs/` for audits, protocols and current decisions.
+
+## What was done so far
+
+- Repository created as an English umbrella for both papers, organized
+  by paper with shared data and cleaning.
+- Duplicate audit of the retention datasets, confirmed by direct run:
+  Brazil 838 raw rows and 833 unique, Denmark 464 raw rows and 185
+  unique with about 82% expected test contamination under random
+  splits, Amazon 192 unique rows. See
+  `docs/analise-parecer-2026-12-19.md`.
+- First complete foundation model run on raw data, 2,200 fits over six
+  datasets and 22 targets, leading every target by mean R2, with
+  Denmark frozen as contaminated. See
+  `docs/analise-resultados-tabicl-2026-12-19.md`.
+- Clean rerun protocol declared before execution, experiments E1 to E5
+  for paper 01. See `docs/protocolo-rerodada-limpa.md`.
+
+## How to run
+
+Requirements: Python 3.12, pandas, numpy, scikit-learn, openpyxl,
+xgboost, torch and tabicl for the foundation model scripts.
+
+Place the raw files in `data/raw/`: `datacovariate.xlsx` and
+`data.xlsx` for retention, `klotar.xlsx` and `mehdi.xlsx` for
+conductivity. Then, from the repository root:
+
+    python3 scripts/00_limpeza_dados.py
+    python3 papers/01_depth_failure_retention/scripts/run_all.py --threads 4
+    python3 papers/02_foundation_conductivity/scripts/run_all.py --threads 4
+
+Each `run_all.py` accepts `--dry-run` to print its commands first.
+Paper 01 run_all cleans the data and runs the foundation arm on the
+cleaned retention datasets, writing to
+`papers/01_depth_failure_retention/results/`. Paper 02 run_all runs
+the conductivity benchmark, writing to
+`papers/02_foundation_conductivity/results/`. Check the cleaning
+manifest for Brazil 833, Denmark 185 and Amazon 192 rows before
+trusting any rerun.

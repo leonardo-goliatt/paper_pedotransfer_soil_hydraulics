@@ -51,7 +51,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVR
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3]  # raiz do repo
+PAPER = Path(__file__).resolve().parents[1]
 CHECKPOINT = "tabicl-regressor-v2-20260212.ckpt"
 
 
@@ -78,7 +79,7 @@ def read_pedotransfer(dataset: str) -> dict:
 
 def read_klotar(dataset: str) -> dict:
     """K10 e Ks, como em read_data_klotar.py. Alvo unico por chamada."""
-    fn = ROOT / "data/data_klotar/data.xlsx"
+    fn = ROOT / "data/raw/klotar.xlsx"
     df = pd.read_excel(fn).dropna()
     df.columns = [c.replace("Ku", "K10").replace("Ks", "Ks") for c in df.columns]
     target = "K10" if dataset == "K10" else "Ks"
@@ -100,7 +101,7 @@ def read_mehdi() -> dict:
     Declarar no paper, pois teor de agua saturado e medido perto do
     ensaio de Ksat e pode inflar o desempenho.
     """
-    fn = ROOT / "data/data_mehdi/mehdi.xlsx"
+    fn = ROOT / "data/raw/mehdi.xlsx"
     cols = ["Clay", "Silt", "Sand", "dg", "Sg", "OC", "Db", "Ksat", "WC_s"]
     df = pd.read_excel(fn, sheet_name="Metadata", header=1)[cols].dropna()
     df["Ksat"] = np.log10(df["Ksat"].to_numpy(dtype=float))
@@ -207,7 +208,7 @@ def main() -> int:
                    help="semente interna dos modelos, fixa entre holdouts")
     p.add_argument("--offline", action="store_true",
                    help="nao baixar o checkpoint do TabICL")
-    p.add_argument("--output", type=Path, default=ROOT / "results_tabicl_experiment")
+    p.add_argument("--output", type=Path, default=PAPER / "results/tabicl_conductivity")
     p.add_argument("--dry-run", action="store_true",
                    help="so lista bases, alvos e numero de ajustes")
     args = p.parse_args()
