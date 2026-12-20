@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering
+\caption{Hydraulic conductivity prediction over 20 holdouts, mean $\pm$ standard deviation across seeds.}
+\label{tab:conductivity-main}
+\begin{tabular}{lcccccc}
+\toprule
+Dataset & Model & $R^2$ & RMSE & MAE & Bias & s/fit \\
+\midrule
+K10 & TabICL & 0.784 $\pm$ 0.023 & 0.493 & 0.364 & +0.009 & 4.09 \\
+K10 & XGB & 0.765 $\pm$ 0.035 & 0.513 & 0.383 & +0.002 & 5.45 \\
+K10 & SVR & 0.751 $\pm$ 0.033 & 0.528 & 0.399 & +0.018 & 0.66 \\
+K10 & KNN & 0.739 $\pm$ 0.035 & 0.541 & 0.400 & +0.021 & 0.25 \\
+K10 & LR & 0.643 $\pm$ 0.049 & 0.633 & 0.484 & +0.004 & 0.00 \\
+Ks & TabICL & 0.473 $\pm$ 0.073 & 0.649 & 0.485 & +0.029 & 4.19 \\
+Ks & XGB & 0.446 $\pm$ 0.112 & 0.663 & 0.489 & -0.003 & 6.60 \\
+Ks & SVR & 0.379 $\pm$ 0.072 & 0.704 & 0.531 & +0.014 & 0.66 \\
+Ks & KNN & 0.388 $\pm$ 0.088 & 0.699 & 0.508 & +0.014 & 0.25 \\
+Ks & LR & 0.267 $\pm$ 0.058 & 0.766 & 0.617 & +0.007 & 0.00 \\
+Ksat & TabICL & 0.761 $\pm$ 0.036 & 0.656 & 0.408 & +0.030 & 4.06 \\
+Ksat & XGB & 0.585 $\pm$ 0.057 & 0.865 & 0.610 & +0.019 & 2.28 \\
+Ksat & SVR & 0.608 $\pm$ 0.043 & 0.842 & 0.597 & +0.027 & 1.01 \\
+Ksat & KNN & 0.627 $\pm$ 0.063 & 0.820 & 0.501 & +0.084 & 0.26 \\
+Ksat & LR & 0.137 $\pm$ 0.087 & 1.250 & 0.942 & -0.012 & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}

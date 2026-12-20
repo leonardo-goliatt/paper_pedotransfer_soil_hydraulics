@@ -1,0 +1,16 @@
+dataset,model,mean_rank,median_rank
+K10,KNN,3.55,4.0
+K10,LR,5.0,5.0
+K10,SVR,2.95,3.0
+K10,TabICL,1.25,1.0
+K10,XGB,2.25,2.0
+Ks,KNN,3.15,3.0
+Ks,LR,4.85,5.0
+Ks,SVR,3.35,4.0
+Ks,TabICL,1.55,1.5
+Ks,XGB,2.1,2.0
+Ksat,KNN,2.65,2.5
+Ksat,LR,5.0,5.0
+Ksat,SVR,3.2,3.0
+Ksat,TabICL,1.0,1.0
+Ksat,XGB,3.15,3.0
