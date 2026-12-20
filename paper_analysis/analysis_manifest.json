@@ -1,0 +1,50 @@
+{
+  "script_version": "1.0.0",
+  "input_directory": "/home/goliatt/paper_pedotransfer_soil_hydraulics/json",
+  "output_directory": "/home/goliatt/paper_pedotransfer_soil_hydraulics/paper_analysis",
+  "json_files_seen": 12207,
+  "parsed_runs": 12200,
+  "special_non_run_json": 7,
+  "unreadable_json": 0,
+  "distinct_top_level_run_schemas": 1,
+  "prediction_rows_exported": 1491064,
+  "duplicate_run_rows": 8544,
+  "runs_with_validation_problems": 0,
+  "split_groups_with_nonidentical_model_partitions": 360,
+  "reference_model": "TabICL",
+  "bootstrap_resamples": 20000,
+  "ci_level": 95.0,
+  "experiments": {
+    "paper01_depth_sweep": 10000,
+    "paper01_retention_benchmark": 1900,
+    "paper02_conductivity_benchmark": 300
+  },
+  "datasets": {
+    "Amazon": 5520,
+    "Brazil": 4060,
+    "Denmark": 2320,
+    "K10": 100,
+    "Ks": 100,
+    "Ksat": 100
+  },
+  "models": {
+    "M10": 840,
+    "M11": 840,
+    "M12": 840,
+    "M2": 840,
+    "M3": 840,
+    "M6": 840,
+    "M5": 840,
+    "M8": 840,
+    "M7": 840,
+    "M9": 840,
+    "M1": 800,
+    "M4": 800,
+    "KNN": 440,
+    "LR": 440,
+    "SVR": 440,
+    "TabICL": 440,
+    "XGB": 440
+  },
+  "figures_generated": 23
+}
