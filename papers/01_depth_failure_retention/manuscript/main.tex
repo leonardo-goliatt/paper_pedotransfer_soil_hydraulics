@@ -38,12 +38,15 @@ Soil water retention governs infiltration, drainage and plant water
 availability, and direct measurement across a full tension range is
 slow and expensive. Pedotransfer functions replace part of that
 measurement with statistical mapping from texture, bulk density and
-organic matter. Machine learning methods have improved that mapping,
+organic matter. Machine learning methods have improved that mapping, with tuning
+and validation design carrying much of the gain \cite{ptf2020,ptf2023},
 and deep networks promise flexible curve shapes. Two risks accompany
 that promise. Training recipes can fail silently on small tabular
 datasets, producing collapsed predictions that depth alone does not
 explain. Duplicated rows can leak between training and test
-partitions, inflating every metric while leaving the model unchanged.
+partitions, inflating every metric while leaving the model unchanged,
+a failure mode documented across machine learning based science
+\cite{leakage2023}.
 
 This paper separates those risks. We audit duplicates before
 splitting, clean the datasets, benchmark strong controls on identical
@@ -184,7 +187,16 @@ manifests.
 \bibitem{retention} Soil water retention dataset reference,
 doi:10.2136/vzj2019.06.0063 and Mendeley Data
 doi:10.17632/c6zgvgtkyc.1.
-% TODO: complete bibliography from the OpenAlex protocol.
+\bibitem{ptf2020} Development of pedotransfer functions for water
+retention in tropical mountain soil landscapes: spotlight on
+parameter tuning in machine learning. SOIL, 2020,
+doi:10.5194/soil-6-215-2020.
+\bibitem{ptf2023} Pedotransfer functions and machine learning:
+advancements and challenges in tropical soils. Geoderma Regional,
+2023, doi:10.1016/j.geodrs.2023.e00720.
+\bibitem{leakage2023} Leakage and the reproducibility crisis in
+machine-learning-based science. Patterns, 2023,
+doi:10.1016/j.patter.2023.100804.
 \end{thebibliography}
 
 \end{document}
