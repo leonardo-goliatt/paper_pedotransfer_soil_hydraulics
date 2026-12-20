@@ -1,0 +1,81 @@
+[
+  {
+    "dataset": "k10",
+    "raw_file": "data/raw/klotar.xlsx",
+    "raw_sha256": "25c91127c49e08faf0a505dbe59bc2b8b0d73d013d339d87efda533244f9b3a7",
+    "raw_rows": 452,
+    "rows_after_dropna": 452,
+    "processed_rows": 452,
+    "exact_duplicates_removed": 0,
+    "unique_input_vectors": 180,
+    "repeated_input_rows": 272,
+    "max_input_multiplicity": 5,
+    "inputs": [
+      "HOR",
+      "Sand",
+      "Silt",
+      "Clay",
+      "OM",
+      "BD",
+      "pf1",
+      "pf2",
+      "pf3",
+      "pf4.2"
+    ],
+    "target": "K10",
+    "processed_file": "data/processed/k10.csv",
+    "processed_sha256": "1142d6322498348882ea5d0f566526638d8cba05f69af8d001da87b055e5be17"
+  },
+  {
+    "dataset": "ks",
+    "raw_file": "data/raw/klotar.xlsx",
+    "raw_sha256": "25c91127c49e08faf0a505dbe59bc2b8b0d73d013d339d87efda533244f9b3a7",
+    "raw_rows": 452,
+    "rows_after_dropna": 451,
+    "processed_rows": 446,
+    "exact_duplicates_removed": 5,
+    "unique_input_vectors": 180,
+    "repeated_input_rows": 266,
+    "max_input_multiplicity": 4,
+    "inputs": [
+      "HOR",
+      "Sand",
+      "Silt",
+      "Clay",
+      "OM",
+      "BD",
+      "pf1",
+      "pf2",
+      "pf3",
+      "pf4.2"
+    ],
+    "target": "Ks",
+    "processed_file": "data/processed/ks.csv",
+    "processed_sha256": "d149efdc73760591c81ee9d1b1417060593799ae91b1dcd07ec7abca10ca9c54"
+  },
+  {
+    "dataset": "ksat",
+    "raw_file": "data/raw/mehdi.xlsx",
+    "raw_sha256": "631713e4ce0404d029c83643c59a974b401c01516ef3dc790ba837fdc1ac165a",
+    "raw_rows": 5023,
+    "rows_after_dropna": 718,
+    "processed_rows": 609,
+    "exact_duplicates_removed": 109,
+    "unique_input_vectors": 595,
+    "repeated_input_rows": 14,
+    "max_input_multiplicity": 3,
+    "inputs": [
+      "Clay",
+      "Silt",
+      "Sand",
+      "dg",
+      "Sg",
+      "OC",
+      "Db",
+      "WC_s"
+    ],
+    "target": "log10_Ksat",
+    "processed_file": "data/processed/ksat.csv",
+    "processed_sha256": "ef9483b4eb094359e8c60ebb9862c1d18adf02a198f8f2a89a004f4028b31d2b"
+  }
+]
