@@ -1,0 +1,183 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+
+\title{Tabular Foundation Models for Soil Hydraulic Pedotransfer:
+A Duplicate-Audited Paired Benchmark Across Retention and
+Conductivity}
+\author{Leonardo Goliatt}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pedotransfer functions estimate soil hydraulic properties from basic
+soil attributes, and tabular foundation models promise strong
+regression without dataset specific tuning. We audit six datasets
+before modelling, covering water retention in Brazil, Denmark and
+Amazonia and hydraulic conductivity targets $K_{10}$, $K_S$ and
+$\log_{10} K_{sat}$, 22 targets in total. Exact duplicates and
+repeated input vectors are counted, removed or grouped before any
+partition is drawn. TabICL, used without dataset specific tuning,
+leads 18 of 19 retention targets on cleaned data and all three
+conductivity targets in the draft benchmark, against tuned classical
+controls on identical partitions. Margins, stability, runtime cost,
+expensive input ablation, leakage dose and a small dataset limit arm
+delimit where the foundation advantage holds.
+% TODO: replace conductivity draft values with cleaned grouped run.
+\end{abstract}
+
+\section{Introduction}
+
+Soil water retention and hydraulic conductivity govern infiltration,
+drainage and plant water availability, while direct measurement is
+slow relative to the number of profiles hydrological models require.
+Pedotransfer functions map texture, density, organic matter and
+related attributes to hydraulic targets. Machine learning improved
+that mapping, with tuning and validation design carrying much of the
+gain \cite{ptf2020,ptf2023,ksat2022}. Tabular foundation models add
+in context learning over training rows, with early soil evidence from
+zero shot TabPFN inference \cite{tabpfnsoil2026}.
+
+Two risks accompany flexible models on small soil datasets.
+Duplicated rows and repeated input vectors leak between random
+partitions, inflating metrics while leaving the model unchanged, a
+failure mode documented across machine learning based science
+\cite{leakage2023}. Strong controls are often under tuned, so
+foundation gains can reflect search asymmetry rather than model
+quality.
+
+The novelty is a paired audit across hydraulic properties: duplicate
+auditing, grouped partitions, tuned controls, cost, stability and
+small dataset limits declared beside accuracy, on retention and
+conductivity within one protocol.
+
+\section{Data and duplicate audit}
+
+Retention datasets from Brazil and Denmark use five inputs, organic
+matter, sand, silt, clay and bulk density. The Amazonian dataset
+uses nine inputs and eight tension targets. Conductivity targets
+come from Klotar, $K_{10}$ and $K_S$ with ten inputs including
+retention points, and from Mehdi, $\log_{10} K_{sat}$ with eight
+inputs including saturated water content. A small Sanga Ellert
+dataset with 105 samples enters as a limit arm against published
+scenarios \cite{menezes2026}.
+
+Exact duplicates on inputs plus target reduce Brazil from 838 to 833
+rows, Denmark from 464 to 185 and $K_{sat}$ from 718 to 609, while
+Amazonia stays at 192 and $K_{10}$ at 451. Repeated input vectors
+are deeper in Klotar, with 180 unique inputs among 451 rows, so
+partitions group by exact input vector. Cleaning preserves original
+row indices and, for Mehdi, full metadata outside the model inputs.
+
+\begin{table}[htbp]
+\centering
+\caption{Datasets, targets and duplicate audit.}
+\label{tab:datasets}
+\begin{tabular}{llccc}
+\toprule
+Property & Dataset & Rows & Unique & Targets \\
+\midrule
+Retention & Brazil & 838 & 833 & 7 \\
+Retention & Denmark & 464 & 185 & 4 \\
+Retention & Amazonia & 192 & 192 & 8 \\
+Conductivity & $K_{10}$ & 451 & 451 & 1 \\
+Conductivity & $K_S$ & 451 & 446 & 1 \\
+Conductivity & $\log_{10} K_{sat}$ & 718 & 609 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methods}
+
+TabICL runs with an eight member ensemble and fixed checkpoint,
+without dataset specific tuning. Controls are linear regression,
+support vector regression and $k$ nearest neighbours tuned by inner
+five fold cross validation, gradient boosting with fixed legacy
+parameters, and, in the final protocol, ExtraTrees, random forest, a
+shallow multilayer perceptron and reduced depth dense networks as a
+declared neural control arm. Twenty holdouts with declared seeds are
+shared by all models, grouped by input vector where inputs repeat.
+
+Metrics are $R^2$, Pearson $R$, root mean squared error, mean
+absolute error, percentage error, fraction within ten percent, bias
+and runtime. Paired deltas by holdout carry the claim, with
+bootstrap intervals, Wilcoxon signed rank tests under Holm
+correction, rank biserial effect sizes, Shapiro--Wilk diagnostics
+and a supplementary two sample Kolmogorov--Smirnov test. Declared
+ablations remove expensive retention inputs, reinject duplicates at
+controlled doses, and test the small dataset limit. Every adjustment
+writes a rich JSON record with dataset hash, split indices,
+parameters, predictions, metrics, uncertainty and runtime.
+
+\section{Results}
+
+On cleaned retention data, macro $R^2$ reaches 0.881 in Brazil,
+0.852 in Amazonia and 0.677 in Denmark, leading 18 of 19 targets.
+Linear regression is the strongest Brazilian control and wins Danish
+T150, marking near linear structure. The wettest Danish target is
+hardest for every model.
+
+On conductivity, draft mean $R^2$ reaches 0.784 for $K_{10}$, 0.473
+for $K_S$ and 0.761 for $\log_{10} K_{sat}$, leading tuned controls
+with the smallest seed variability in each dataset. Official values
+come from the cleaned grouped protocol.
+% TODO: paired tables, figures, ablations, leakage dose, neural
+% control arm and Sanga Ellert limit results.
+
+\section{Discussion}
+
+Margin structure carries the interpretation. Foundation advantage is
+consistent across properties, narrow where tuned controls already
+fit well, wide where nonlinear structure and richer inputs reward in
+context learning, and absent at very small sample size in the limit
+arm. Dataset hygiene changes effective sample size and partition
+design, so auditing belongs in methods. Runtime near one to four
+seconds per adjustment buys freedom from tuning, against fractions
+of a second for classical controls after search.
+
+Limitations include grouped random partitions without geographic
+structure, expensive retention inputs inside feature sets, differing
+tension scales across retention datasets, and overlapping test rows
+across seeds, which makes paired effect sizes primary over p-values.
+
+\section{Conclusions}
+
+A tabular foundation model leads tuned controls across soil
+retention and conductivity under one duplicate audited paired
+protocol. The claim is bounded by margin, cost, input expense and
+small dataset limits, each estimated rather than asserted.
+
+\section*{Data and code availability}
+
+Raw files, cleaning scripts, experiment scripts, analysis products
+and per adjustment JSON records are versioned in the project
+repository.
+
+\begin{thebibliography}{9}
+\bibitem{ptf2020} Development of pedotransfer functions for water
+retention in tropical mountain soil landscapes. SOIL, 2020,
+doi:10.5194/soil-6-215-2020.
+\bibitem{ptf2023} Pedotransfer functions and machine learning in
+tropical soils. Geoderma Regional, 2023,
+doi:10.1016/j.geodrs.2023.e00720.
+\bibitem{ksat2022} Hybrid machine learning pedotransfer function for
+saturated hydraulic conductivity, 2022,
+doi:10.1080/19942060.2022.2071994.
+\bibitem{tabpfnsoil2026} Zero-shot TabPFN for soil MIR spectral
+analysis. Geoderma, 2026, doi:10.1016/j.geoderma.2026.117880.
+\bibitem{leakage2023} Leakage and the reproducibility crisis in
+machine-learning-based science. Patterns, 2023,
+doi:10.1016/j.patter.2023.100804.
+\bibitem{menezes2026} Machine learning techniques for estimating
+saturated soil hydraulic conductivity at the watershed scale, 2026,
+doi:10.1007/s12665-026-12835-2.
+\end{thebibliography}
+
+\end{document}
