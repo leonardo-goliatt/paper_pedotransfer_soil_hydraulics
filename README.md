@@ -97,3 +97,10 @@ the conductivity benchmark, writing to
 `papers/02_foundation_conductivity/results/`. Check the cleaning
 manifest for Brazil 833, Denmark 185 and Amazon 192 rows before
 trusting any rerun.
+
+
+The neural depth sweep of paper 01, experiment E1, runs separately
+because it is long, and resumes from its own metrics file:
+
+    python3 scripts/depth_sweep.py --quick
+    python3 scripts/depth_sweep.py --datasets Amazon,Brazil,Denmark

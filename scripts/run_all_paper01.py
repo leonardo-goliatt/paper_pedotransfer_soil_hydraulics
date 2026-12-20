@@ -31,6 +31,8 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--device", default="cpu")
+    p.add_argument("--with-depth", action="store_true",
+                   help="also run the neural depth sweep E1, long")
     p.add_argument("--dry-run", action="store_true",
                    help="print the commands without executing")
     args = p.parse_args()
@@ -45,6 +47,9 @@ def main() -> int:
          "--datasets", "Amazon,Brazil,Denmark",
          "--device", args.device, "--threads", str(args.threads)],
         args.dry_run)
+    if args.with_depth:
+        run([sys.executable, "scripts/depth_sweep.py",
+             "--datasets", "Amazon,Brazil,Denmark"], args.dry_run)
     print("Done. Results in papers/01_depth_failure_retention/results/")
     return 0
 
