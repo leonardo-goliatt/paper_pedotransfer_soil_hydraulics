@@ -35,6 +35,9 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from run_record import write_record
 
 BASES = {
     "Brazil": ("brazil.csv", ["OM", "S", "Si", "Cl", "BD"],
@@ -164,6 +167,31 @@ def main() -> int:
                             mean_absolute_error(Y[te, j], pred[:, j]))
                     r2s = [row[f"r2_{t}"] for t in targets]
                     row["r2_macro"] = float(np.mean(r2s))
+                    for j, target in enumerate(targets):
+                        write_record(
+                            args.output / "records",
+                            experiment="paper01_depth_sweep",
+                            dataset=name, target=target,
+                            model=f"M{depth}",
+                            seed=1000 * repeat + 10 * fold + depth,
+                            feature_names=inputs,
+                            selected_features=inputs,
+                            model_params={"depth": depth, "width": 100,
+                                          "dropout": 0.05,
+                                          "recipe": args.recipe,
+                                          "epochs_run": row["epochs_run"],
+                                          "params": row["params"]},
+                            metrics={"R2": row[f"r2_{target}"],
+                                     "RMSE": row[f"rmse_{target}"],
+                                     "MAE": row[f"mae_{target}"],
+                                     "R2_macro": row["r2_macro"],
+                                     "zero_pred_fraction":
+                                         row["zero_pred_fraction"]},
+                            seconds=row["seconds"],
+                            train_rows=tr.tolist(), test_rows=te.tolist(),
+                            y_true=Y[te, j], y_pred=pred[:, j],
+                            dataset_file=path,
+                            extra={"repeat": repeat, "fold": fold})
                     rows.append(row)
                     pd.DataFrame(rows).to_csv(metrics_path, index=False)
                     print(f"{name} M{depth} rep{repeat} fold{fold} "
