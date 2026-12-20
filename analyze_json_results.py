@@ -63,7 +63,14 @@ DEFAULT_REFERENCE = "TabICL"
 # Stable model ordering for manuscript outputs.
 MODEL_ORDER = ["TabICL", "XGB", "SVR", "KNN", "LR", "ExtraTrees", "RF", "MLP"]
 
-# No fixed palette is imposed: Matplotlib's default color cycle is used.
+# Colorblind-safe fixed palette, stable across every figure.
+MODEL_COLORS = {
+    "TabICL": "#000000", "XGB": "#E69F00", "SVR": "#0072B2",
+    "KNN": "#009E73", "LR": "#D55E00", "ExtraTrees": "#CC79A7",
+    "RF": "#56B4E9", "MLP": "#F0E442",
+}
+plt.rcParams["axes.prop_cycle"] = plt.cycler(
+    color=list(MODEL_COLORS.values()))
 MODEL_MARKERS = {
     "TabICL": "o", "XGB": "s", "SVR": "^", "KNN": "D", "LR": "v",
     "ExtraTrees": "P", "RF": "X", "MLP": "*"
@@ -305,17 +312,22 @@ def save_figure(fig, base: Path):
 def set_publication_rc():
     plt.rcParams.update({
         "font.family": "sans-serif",
-        "font.size": 9,
+        "font.size": 10,
         "axes.labelsize": 10,
         "axes.titlesize": 10,
-        "xtick.labelsize": 8,
-        "ytick.labelsize": 8,
+        "xtick.labelsize": 9,
+        "ytick.labelsize": 9,
         "legend.fontsize": 8,
         "figure.dpi": 120,
         "savefig.dpi": 600,
         "axes.spines.top": False,
         "axes.spines.right": False,
-        "axes.grid": False,
+        "axes.grid": True,
+        "grid.alpha": 0.25,
+        "grid.linewidth": 0.6,
+        "lines.linewidth": 1.6,
+        "lines.markersize": 6,
+        "legend.frameon": False,
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
     })
