@@ -42,29 +42,29 @@ def main() -> int:
     out = folder / "analysis"
     out.mkdir(parents=True, exist_ok=True)
     summary.to_csv(out / "table_depth_pareto.csv", index=False)
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
-    for (dataset, recipe), group in summary.groupby(
-            ["dataset", "recipe"]):
-        label = f"{dataset} {recipe}"
-        axes[0].errorbar(group["params"], group["r2"],
-                         yerr=group["r2_std"], marker="o",
-                         capsize=3, label=label)
-        front = pareto(group)
-        axes[0].plot(front["params"], front["r2"], linewidth=2)
-        for _, row in group.iterrows():
-            axes[0].annotate(f"M{int(row['depth'])}",
-                             (row["params"], row["r2"]),
-                             fontsize=7)
-        axes[1].scatter(group["seconds"], group["r2"], label=label)
-    axes[0].set_xscale("log")
-    axes[0].set_xlabel("Trainable parameters")
-    axes[0].set_ylabel("Macro R2")
-    axes[0].set_title("Accuracy against complexity")
-    axes[1].set_xlabel("Runtime per fit (s)")
-    axes[1].set_ylabel("Macro R2")
-    axes[1].set_title("Accuracy against cost")
-    for ax in axes:
-        ax.grid(alpha=0.3)
+    datasets = sorted(summary["dataset"].unique())
+    fig, axes = plt.subplots(1, len(datasets),
+                             figsize=(5 * len(datasets), 4.5),
+                             squeeze=False)
+    for ax, dataset in zip(axes[0], datasets):
+        group = summary[summary["dataset"] == dataset]
+        for recipe, part in group.groupby("recipe"):
+            ax.errorbar(part["params"], part["r2"],
+                        yerr=part["r2_std"], marker="o",
+                        capsize=3, alpha=0.6, label=recipe)
+            front = pareto(part)
+            ax.plot(front["params"], front["r2"], linewidth=2.5,
+                    marker="s", markersize=8,
+                    label=f"{recipe} non-dominated")
+            for _, row in part.iterrows():
+                ax.annotate(f"M{int(row['depth'])}",
+                            (row["params"], row["r2"]), fontsize=7)
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlabel("Trainable parameters")
+        ax.set_ylabel("Macro R2")
+        ax.set_title(dataset)
+        ax.grid(alpha=0.3, which="both")
         ax.legend(fontsize=8)
     fig.tight_layout()
     for ext in ("pdf", "png"):
