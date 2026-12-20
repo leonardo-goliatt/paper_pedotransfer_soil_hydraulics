@@ -118,17 +118,16 @@ def read_mehdi() -> dict:
     }
 
 
-def read_processed(dataset: str) -> dict:
+def read_processed(dataset: str, drop_expensive: bool = False) -> dict:
     """Conductivity CSVs from data/processed, after deduplication."""
     fn = ROOT / "data/processed" / f"{dataset.lower()}.csv"
     df = pd.read_csv(fn)
     target = {"K10": "K10", "Ks": "Ks", "Ksat": "log10_Ksat"}[dataset]
     variables = [c for c in df.columns
                  if c not in (target, "source_row", "legacy_test")]
-        if args.drop_expensive:
-            variables = [c for c in variables
-                         if c not in ("pf1", "pf2", "pf3", "pf4.2",
-                                      "WC_s")]
+    if drop_expensive:
+        variables = [c for c in variables
+                     if c not in ("pf1", "pf2", "pf3", "pf4.2", "WC_s")]
     return {"name": dataset, "features": variables, "targets": [target],
             "X": df[variables].to_numpy(dtype=float),
             "y": df[[target]].to_numpy(dtype=float),
@@ -251,7 +250,7 @@ def main() -> int:
     loaded = {}
     total_fits = 0
     for name in datasets:
-        d = read_processed(name) if args.processed and name in ("K10", "Ks", "Ksat") else READERS[name]()
+        d = read_processed(name, args.drop_expensive) if args.processed and name in ("K10", "Ks", "Ksat") else READERS[name]()
         assert d["X"].shape[0] == d["y"].shape[0], name
         assert np.isfinite(d["X"]).all() and np.isfinite(d["y"]).all(), name
         loaded[name] = d
