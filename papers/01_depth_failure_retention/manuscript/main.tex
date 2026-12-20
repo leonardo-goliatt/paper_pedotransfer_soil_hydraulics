@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+
+\title{Depth, Failure and Duplicates in Neural Pedotransfer
+Functions for Soil Water Retention}
+\author{Leonardo Goliatt}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pedotransfer functions estimate soil water retention from basic soil
+properties, and deep neural networks are an attractive candidate
+because retention curves are smooth and strongly nonlinear. We audit
+three retention datasets from Brazil, Denmark and Amazonia before any
+modelling, remove exact duplicates, and benchmark a tabular
+foundation model against tuned classical controls over 20 repeated
+holdouts. After cleaning, the datasets contain 833, 185 and 192
+unique rows. The foundation model leads 18 of 19 targets, with macro
+$R^2$ of 0.881, 0.677 and 0.852, while linear regression remains
+competitive where the relationship is nearly linear. We then sweep
+dense network depth from 1 to 12 hidden layers under a corrected
+training recipe and an original recipe ablation, separating
+architecture effects from training failure.
+% TODO: insert depth sweep and leakage dose headline numbers.
+\end{abstract}
+
+\section{Introduction}
+
+Soil water retention governs infiltration, drainage and plant water
+availability, and direct measurement across a full tension range is
+slow and expensive. Pedotransfer functions replace part of that
+measurement with statistical mapping from texture, bulk density and
+organic matter. Machine learning methods have improved that mapping,
+and deep networks promise flexible curve shapes. Two risks accompany
+that promise. Training recipes can fail silently on small tabular
+datasets, producing collapsed predictions that depth alone does not
+explain. Duplicated rows can leak between training and test
+partitions, inflating every metric while leaving the model unchanged.
+
+This paper separates those risks. We audit duplicates before
+splitting, clean the datasets, benchmark strong controls on identical
+partitions, and sweep network depth under declared recipes.
+
+\section{Data and duplicate audit}
+
+We use retention datasets from Brazil and Denmark with five inputs,
+organic matter, sand, silt, clay and bulk density, and an Amazonian
+dataset with nine inputs, clay, sand, bulk density, penetration
+resistance, geometric and weighted mean diameter, organic matter,
+cation exchange capacity and water content at zero tension. Targets
+are volumetric water contents at dataset specific tensions.
+
+Exact duplicates were counted on inputs plus targets, on inputs
+alone, and after rounding to six decimal places. Brazil contains 838
+raw rows and 833 unique rows. Denmark contains 464 raw rows and 185
+unique rows, with maximum multiplicity five. Amazonia contains 192
+unique rows. No label conflicts occur inside duplicate groups and no
+missing values remain after reading. Cleaning removes exact
+duplicates keeping first occurrence and preserves the original row
+index for audit. Monotonicity violations, water content rising with
+tension, occur in 2 Brazilian, 4 Danish and 6 Amazonian raw rows and
+are retained in the primary protocol, with sensitivity analysis
+declared.
+
+\begin{table}[htbp]
+\centering
+\caption{Datasets after duplicate audit and cleaning.}
+\label{tab:datasets}
+\begin{tabular}{lcccc}
+\toprule
+Dataset & Raw rows & Unique rows & Inputs & Targets \\
+\midrule
+Brazil & 838 & 833 & 5 & 7 \\
+Denmark & 464 & 185 & 5 & 4 \\
+Amazonia & 192 & 192 & 9 & 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methods}
+
+The benchmark compares TabICL, a tabular foundation model used
+without dataset specific tuning, against linear regression, support
+vector regression and $k$ nearest neighbours tuned by inner five fold
+cross validation, and gradient boosting with fixed legacy parameters.
+All models share 20 random 70/30 holdouts with declared seeds.
+Metrics are $R^2$, Pearson $R$, root mean squared error, mean
+absolute error, bias and runtime, computed on test rows only.
+Paired deltas by holdout carry the claim, with bootstrap intervals,
+Wilcoxon signed rank tests under Holm correction, rank biserial
+effect sizes and Shapiro--Wilk normality diagnostics on the deltas.
+
+The depth sweep fits dense networks with 1 to 12 hidden layers of
+100 units, dropout 0.05 and Adam optimisation, under repeated
+stratified five fold cross validation. The corrected recipe
+standardises inputs and targets inside each training fold, uses a
+linear output and early stopping on a validation split. The original
+recipe ablation removes scaling, restores a rectified output and
+fixes the epoch count, isolating training failure from architecture.
+Every adjustment writes a rich JSON record with dataset hash, split
+indices, parameters, predictions, metrics, residual uncertainty and
+runtime.
+
+% TODO: leakage dose and transfer experiment descriptions.
+
+\section{Results}
+
+Table~\ref{tab:macro} reports macro $R^2$, averaged over targets.
+The foundation model leads every dataset. Amazonia is stable at
+0.852, Brazil reaches 0.881 with linear regression as strongest
+control, and Denmark remains hardest at 0.677 on 185 unique rows.
+
+\begin{table}[htbp]
+\centering
+\caption{Macro $R^2$ over targets, 20 holdouts, cleaned data.}
+\label{tab:macro}
+\begin{tabular}{lccc}
+\toprule
+Dataset & TabICL & Best control & Delta \\
+\midrule
+Amazonia & 0.852 & SVR 0.823 & +0.029 \\
+Brazil & 0.881 & LR 0.856 & +0.025 \\
+Denmark & 0.677 & SVR 0.638 & +0.039 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+By target, TabICL leads all eight Amazonian targets with deltas
+from 0.018 to 0.031 over support vector regression, and all seven
+Brazilian targets with deltas from 0.017 to 0.039 over linear
+regression. In Denmark it leads three of four targets and loses
+T150 to linear regression, 0.734 against 0.754. The wettest Danish
+target, T0.1, is hardest for every model at $R^2$ 0.432, showing
+that five basic inputs explain little near saturation in that
+dataset.
+
+% TODO: depth curve figure, collapse ablation table, leakage dose
+% figure and transfer table.
+
+\section{Discussion}
+
+Three readings follow. First, dataset hygiene is part of the model
+claim. Duplicate auditing changes effective sample size, partition
+design and every downstream metric, so it belongs in methods rather
+than in a footnote. Second, strong simple controls discipline deep
+learning claims on small tabular data. Linear regression wins one
+Danish target and leads controls in Brazil, marking regions where
+the retention mapping is close to linear in the available inputs.
+Third, foundation models deliver leading accuracy without dataset
+specific tuning at a runtime cost near one to three seconds per
+adjustment, against fractions of a second for classical controls.
+
+Limitations are explicit. Profile identifiers are absent, so
+partitions are random rather than geographic and transfer claims
+require the declared cross dataset experiment. Tension scales differ
+between datasets, restricting common target transfer to T1, T10 and
+T150 for Brazil and Denmark. Monotonicity violations remain in the
+primary protocol.
+
+\section{Conclusions}
+
+Clean retention benchmarks place a tabular foundation model ahead of
+tuned controls on 18 of 19 targets, with Denmark as the hard small
+dataset and linear structure visible in Brazil. Depth claims require
+the declared sweep and recipe ablation on the same cleaned data,
+reported with paired statistics and per adjustment records.
+
+\section*{Data and code availability}
+
+Raw files, cleaning scripts, experiment scripts, analysis products
+and per adjustment JSON records are versioned in the project
+repository. Dataset references are declared in the repository
+manifests.
+
+\begin{thebibliography}{9}
+\bibitem{retention} Soil water retention dataset reference,
+doi:10.2136/vzj2019.06.0063 and Mendeley Data
+doi:10.17632/c6zgvgtkyc.1.
+% TODO: complete bibliography from the OpenAlex protocol.
+\end{thebibliography}
+
+\end{document}
