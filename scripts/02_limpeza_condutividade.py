@@ -29,12 +29,32 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+LEGACY_KLOTAR_TEST = [
+    2, 7, 9, 13, 14, 21, 24, 25, 30, 32, 33, 38, 41, 45, 50, 55, 56,
+    57, 59, 64, 67, 68, 74, 76, 78, 81, 82, 83, 85, 88, 89, 95, 100,
+    109, 110, 116, 119, 127, 130, 132, 135, 136, 137, 144, 145, 146,
+    155, 156, 157, 158, 162, 172, 174, 177, 178, 179, 180, 185, 187,
+    189, 190, 193, 194, 196, 201, 202, 206, 208, 210, 211, 213, 215,
+    219, 221, 224, 233, 247, 248, 250, 252, 253, 256, 257, 263, 264,
+    268, 277, 281, 285, 291, 297, 298, 301, 303, 305, 306, 307, 309,
+    310, 313, 319, 321, 325, 326, 329, 331, 333, 335, 342, 347, 349,
+    350, 352, 354, 360, 362, 372, 375, 377, 378, 379, 385, 393, 394,
+    395, 396, 404, 405, 415, 426, 427, 439, 440, 447, 449]
+
+
 def clean(name: str, df: pd.DataFrame, inputs: list, target: str,
-          raw_file: Path) -> dict:
+          raw_file: Path, legacy_test: list | None = None) -> dict:
     raw_rows = len(df)
-    df = df[inputs + [target]].dropna().reset_index(drop=True)
+    df = df.copy()
+    df["source_row"] = df.index.astype(int)
+    if legacy_test is not None:
+        df["legacy_test"] = df["source_row"].isin(legacy_test).astype(int)
+    aux = ["source_row"] + (["legacy_test"] if legacy_test else [])
+    df = df[inputs + [target] + aux].dropna(
+        subset=inputs + [target]).reset_index(drop=True)
     before = len(df)
-    df = df.drop_duplicates().reset_index(drop=True)
+    df = df.drop_duplicates(subset=inputs + [target],
+                            keep="first").reset_index(drop=True)
     input_groups = df.groupby(inputs, dropna=False).size()
     out_path = OUT / f"{name}.csv"
     df.to_csv(out_path, index=False)
@@ -62,10 +82,14 @@ def main() -> int:
     inputs_k = [c for c in dfk.columns if c not in ("K10", "Ks")]
     for target in ("K10", "Ks"):
         manifest.append(clean(target.lower(), dfk.copy(), inputs_k,
-                              target, klotar))
+                              target, klotar,
+                              legacy_test=LEGACY_KLOTAR_TEST))
     mehdi = RAW / "mehdi.xlsx"
     cols = ["Clay", "Silt", "Sand", "dg", "Sg", "OC", "Db", "Ksat", "WC_s"]
-    dfm = pd.read_excel(mehdi, sheet_name="Metadata", header=1)[cols]
+    dfm_all = pd.read_excel(mehdi, sheet_name="Metadata", header=1)
+    dfm_all["source_row"] = dfm_all.index.astype(int)
+    dfm_all.to_csv(OUT / "ksat_metadata.csv", index=False)
+    dfm = dfm_all[cols]
     dfm = dfm.rename(columns={"Ksat": "log10_Ksat"})
     dfm["log10_Ksat"] = np.log10(dfm["log10_Ksat"].to_numpy(float))
     manifest.append(clean("ksat", dfm,

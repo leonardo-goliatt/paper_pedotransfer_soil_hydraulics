@@ -81,11 +81,13 @@ def clean(name: str, raw_dir: Path, out_dir: Path) -> dict:
         raise ValueError(f"{name}: entradas ausentes na planilha: {missing_cols}")
 
     n_raw = len(df)
-    df = df[inputs + targets]
+    df = df.copy()
+    df["source_row"] = df.index.astype(int)
+    df = df[inputs + targets + ["source_row"]]
     n_missing = int(df.isna().any(axis=1).sum())
     df = df.dropna()
     n_after_missing = len(df)
-    df = df.drop_duplicates(keep="first").reset_index(drop=True)
+    df = df.drop_duplicates(subset=inputs + targets, keep="first").reset_index(drop=True)
 
     out_path = out_dir / f"{name}.csv"
     df.to_csv(out_path, index=False)

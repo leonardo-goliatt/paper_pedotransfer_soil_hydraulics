@@ -123,7 +123,8 @@ def read_processed(dataset: str) -> dict:
     fn = ROOT / "data/processed" / f"{dataset.lower()}.csv"
     df = pd.read_csv(fn)
     target = {"K10": "K10", "Ks": "Ks", "Ksat": "log10_Ksat"}[dataset]
-    variables = [c for c in df.columns if c != target]
+    variables = [c for c in df.columns
+                 if c not in (target, "source_row", "legacy_test")]
     return {"name": dataset, "features": variables, "targets": [target],
             "X": df[variables].to_numpy(dtype=float),
             "y": df[[target]].to_numpy(dtype=float),
