@@ -65,7 +65,7 @@ MODEL_ORDER = ["TabICL", "XGB", "SVR", "KNN", "LR", "ExtraTrees", "RF", "MLP"]
 
 # Colorblind-safe fixed palette, stable across every figure.
 MODEL_COLORS = {
-    "TabICL": "#000000", "XGB": "#E69F00", "SVR": "#0072B2",
+    "TabICL": "#0072B2", "XGB": "#E69F00", "SVR": "#0072B2",
     "KNN": "#009E73", "LR": "#D55E00", "ExtraTrees": "#CC79A7",
     "RF": "#56B4E9", "MLP": "#F0E442",
 }
@@ -696,7 +696,7 @@ def plot_heatmaps(summary, dirs, manifest):
 
             fig, ax = plt.subplots(figsize=(max(5.0, .8 * len(cols) + 2),
                                             max(2.5, .38 * len(pivot) + 1.6)))
-            im = ax.imshow(pivot.values, aspect="auto", interpolation="nearest")
+            im = ax.imshow(pivot.values, aspect="auto", interpolation="nearest", cmap="viridis")
             ax.set_xticks(np.arange(len(cols)), labels=cols, rotation=45, ha="right")
             ax.set_yticks(np.arange(len(pivot.index)), labels=[str(x) for x in pivot.index])
             ax.set_xlabel("Model")
@@ -739,7 +739,7 @@ def plot_forest(best, dirs, manifest, ci):
 
         fig, ax = plt.subplots(figsize=(7.2, max(3.0, .30 * len(z) + 1.3)))
         ax.axvline(0, linewidth=1, linestyle="--")
-        ax.errorbar(mean, y, xerr=[mean - lo, hi - mean],
+        ax.errorbar(mean, y, xerr=[mean - lo, hi - mean], color="#0072B2" if mean >= 0 else "#D55E00", ecolor="#0072B2" if mean >= 0 else "#D55E00",
                     fmt="o", capsize=2.5, linewidth=1)
         ax.set_yticks(y, labels=labels)
         ax.invert_yaxis()
