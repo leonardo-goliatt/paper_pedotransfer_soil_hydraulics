@@ -41,9 +41,12 @@ def main() -> int:
         if not (ROOT / "data/raw" / name).exists():
             print(f"Missing data/raw/{name}. Copy the raw file first.")
             return 1
+    run([sys.executable, "scripts/02_limpeza_condutividade.py"],
+        args.dry_run)
     run([sys.executable,
          "scripts/tabicl_conductivity.py",
          "--datasets", "K10,Ks,Ksat",
+         "--processed", "--group-by-inputs",
          "--device", args.device, "--threads", str(args.threads)],
         args.dry_run)
     print("Done. Results in papers/02_foundation_conductivity/results/")
