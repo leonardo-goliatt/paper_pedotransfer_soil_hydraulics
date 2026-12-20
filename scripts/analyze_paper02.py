@@ -217,7 +217,8 @@ def main() -> int:
     for ax, ds in zip(axes[0], datasets):
         data = [m[(m["dataset"] == ds) & (m["model"] == x)]["R2"]
                 for x in models]
-        bp = ax.boxplot(data, labels=models, patch_artist=True)
+        bp = ax.boxplot(data, patch_artist=True)
+        ax.set_xticklabels(models)
         for patch, x in zip(bp["boxes"], models):
             patch.set_facecolor(COLORS[x]); patch.set_alpha(0.55)
         for i, values in enumerate(data, start=1):
