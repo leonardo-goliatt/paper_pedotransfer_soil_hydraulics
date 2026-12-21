@@ -1,0 +1,2 @@
+dataset,target,assumed_particle_density,pearson,spearman,conditional_rmse,conditional_r2,assumption
+denmark,T0.1,2.65,0.43692331905661363,0.435338198870172,0.07384922110179439,-0.9892236721177725,BD in g/cm3 and target volumetric fraction; verify units before interpretation
