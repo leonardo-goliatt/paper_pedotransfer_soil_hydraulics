@@ -1,8 +1,0 @@
-file,root_type,length
-/home/goliatt/paper_pedotransfer_soil_hydraulics/json/auditoria_duplicatas.json,list,6
-/home/goliatt/paper_pedotransfer_soil_hydraulics/json/data/processed/manifest.json,list,3
-/home/goliatt/paper_pedotransfer_soil_hydraulics/json/data/processed/manifest_conductivity.json,list,3
-/home/goliatt/paper_pedotransfer_soil_hydraulics/json/papers/01_depth_failure_retention/results/depth_sweep/manifest.json,dict_non_run,7
-/home/goliatt/paper_pedotransfer_soil_hydraulics/json/papers/01_depth_failure_retention/results/tabicl_retention/manifest.json,dict_non_run,12
-/home/goliatt/paper_pedotransfer_soil_hydraulics/json/papers/02_foundation_conductivity/results/tabicl_conductivity/manifest.json,dict_non_run,12
-/home/goliatt/paper_pedotransfer_soil_hydraulics/json/papers/03_merged_foundation_pedotransfer/results/depth_holdout/manifest.json,dict_non_run,7
