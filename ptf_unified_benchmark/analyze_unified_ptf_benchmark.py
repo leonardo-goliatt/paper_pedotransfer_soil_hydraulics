@@ -17,7 +17,7 @@ TASK=['dataset','target']
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--input',default='results_v4/json'); p.add_argument('--output',default='results_v4/paper')
+    p.add_argument('--input',default='results/json'); p.add_argument('--output',default='results/paper')
     p.add_argument('--processed-dir',default='data/processed'); p.add_argument('--runs',type=int,default=20)
     p.add_argument('--datasets',nargs='+',default=list(SPECS)); p.add_argument('--models',nargs='+',default=MODELS)
     p.add_argument('--foundation',default='tabicl'); p.add_argument('--allow-partial',action='store_true')
