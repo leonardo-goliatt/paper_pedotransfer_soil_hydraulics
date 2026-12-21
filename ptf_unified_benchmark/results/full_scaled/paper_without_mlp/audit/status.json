@@ -1,9 +1,0 @@
-{
-  "expected": 330,
-  "valid": 330,
-  "missing": 0,
-  "invalid": 0,
-  "configs": 1,
-  "outer_exact_X_audit": true,
-  "inner_and_early_stopping_audit": "not available in v4 JSON"
-}
