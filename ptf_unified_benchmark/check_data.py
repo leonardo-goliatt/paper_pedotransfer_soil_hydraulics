@@ -11,7 +11,7 @@ def row_keys(X):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--processed-dir", default="data/processed")
-    ap.add_argument("--out", default="results_v4/audit")
+    ap.add_argument("--out", default="results/audit")
     a=ap.parse_args()
     out=Path(a.out); out.mkdir(parents=True, exist_ok=True)
     rows=[]

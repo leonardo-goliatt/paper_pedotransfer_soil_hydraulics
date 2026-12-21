@@ -10,13 +10,13 @@ python3 run_unified_ptf_benchmark.py \
     --runs 3 --trials 30 --inner-folds 5 \
     --mlp-epochs 200 \
     --scale-x --scale-y --device cuda \
-    --models elasticnet knn svr xgb mlp tabicl \
+    --models elasticnet knn svr xgb tabicl \
     --out results/full_scaled/json
 
-python3 analyze_unified_ptf_benchmark_fixed.py \
+python3 analyze_unified_ptf_benchmark.py \
     --input results/full_scaled/json \
     --output results/full_scaled/paper \
-    #--runs 20
+    --runs 3
 
 # # 3. Benchmark sem scaler
 # python3 run_unified_ptf_benchmark.py \
@@ -27,7 +27,7 @@ python3 analyze_unified_ptf_benchmark_fixed.py \
 #     --models elasticnet knn svr xgb mlp tabicl \
 #     --out results_v4/full_unscaled/json
 
-# python3 analyze_unified_ptf_benchmark_fixed.py \
+# python3 analyze_unified_ptf_benchmark.py \
 #     --input results_v4/full_unscaled/json \
 #     --output results_v4/full_unscaled/paper \
 #     --runs 20

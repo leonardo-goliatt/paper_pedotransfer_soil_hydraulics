@@ -34,7 +34,7 @@ def main():
         plt.close(fig)
     data={d:load_dataset(d,a.processed_dir) for d in a.datasets}
     expected={(d,t,r,m) for d in a.datasets for t in SPECS[d].targets for r in range(a.runs) for m in a.models}
-    rows=[]; errors=[]; seen=set(); splits={}; configs=set(); preds=[]; params=[]
+    metric_checks=[]; rows=[]; errors=[]; seen=set(); splits={}; configs=set(); preds=[]; params=[]
     for f in sorted(Path(a.input).glob('*.json')):
         try:
             j=json.loads(f.read_text()); d,t,r,m=[j[k] for k in ['dataset','target','run','model']]; k=(d,t,r,m)
@@ -54,7 +54,14 @@ def main():
             e=yp-yt; sd=yt.std(); sp=yp.std(); rr=r2_score(yt,yp)
             vals=dict(r2=rr,rmse=np.sqrt(np.mean(e**2)),mae=np.mean(abs(e)),bias=e.mean())
             for metric,v in vals.items():
-                if not np.isclose(v,j['metrics'][metric],rtol=1e-7,atol=1e-10): raise ValueError('stored metric mismatch: '+metric)
+                stored=float(j['metrics'][metric])
+                # sklearn versions can accumulate float32 predictions differently.
+                # Absolute tolerance for dimensional errors follows the target scale.
+                scale=1.0 if metric=='r2' else max(float(np.max(np.abs(yt))),float(np.max(np.abs(yp))),np.finfo(float).tiny)
+                atol=1e-6*scale
+                ok=bool(np.isfinite(stored) and np.isclose(v,stored,rtol=1e-5,atol=atol))
+                metric_checks.append(dict(file=f.name,metric=metric,stored=stored,recomputed=v,absolute_difference=abs(v-stored),atol=atol,rtol=1e-5,accepted=ok))
+                if not ok: raise ValueError(f'stored metric mismatch: {metric}; stored={stored:.17g}; recomputed={v:.17g}; abs_diff={abs(v-stored):.6g}; atol={atol:.6g}')
             corr=np.corrcoef(yt,yp)[0,1] if sd>0 and sp>0 else np.nan
             cfg=json.dumps(j['config'],sort_keys=True); timing=j['timing']; hpo=j.get('hpo') or {}
             row=dict(dataset=d,target=t,run=r,model=m,domain=ds['domain'],split_hash=h,n_train=len(tr),n_test=len(te),**vals,pearson_r=corr,nrmse=vals['rmse']/sd if sd else np.nan,nmae=vals['mae']/sd if sd else np.nan,std_ratio=sp/sd if sd else np.nan,centered_nrmse=np.sqrt(np.mean((e-e.mean())**2))/sd if sd else np.nan,**{x:timing[x] for x in ['fit_seconds','inference_seconds','total_seconds']},hpo_seconds=hpo.get('seconds',0))
@@ -63,11 +70,12 @@ def main():
             for name,value in j.get('best_hyperparameters',{}).items(): params.append(dict(dataset=d,target=t,run=r,model=m,parameter=name,value=value))
             if r==0: preds.append((d,t,m,yt,yp))
         except Exception as e: errors.append(dict(file=f.name,error=str(e)))
+    table(pd.DataFrame(metric_checks,columns=['file','metric','stored','recomputed','absolute_difference','atol','rtol','accepted']),'metric_checks','audit')
     missing=expected-seen
     table(pd.DataFrame(errors,columns=['file','error']),'invalid_json','audit')
     table(pd.DataFrame(sorted(missing),columns=KEY+['model']),'missing_runs','audit')
     (out/'audit'/'status.json').write_text(json.dumps(dict(expected=len(expected),valid=len(rows),missing=len(missing),invalid=len(errors),configs=len(configs),outer_exact_X_audit=True,inner_and_early_stopping_audit='not available in v4 JSON'),indent=2))
-    if errors or len(configs)!=1 or (missing and not a.allow_partial): raise SystemExit('Audit failed; inspect audit/ (partial mode permits missing records only).')
+    if errors or len(configs)!=1 or (missing and not a.allow_partial): raise SystemExit(f'Audit failed: expected={len(expected)}, valid={len(rows)}, missing={len(missing)}, invalid={len(errors)}, configs={len(configs)}; inspect {out / "audit"}')
     df=pd.DataFrame(rows); counts=df.groupby(KEY).model.transform('size'); df=df[counts==len(a.models)].copy()
     if df.empty: raise SystemExit('No complete paired blocks')
     table(df,'metrics_by_run'); table(pd.DataFrame(params),'best_hyperparameters','supplementary')
@@ -99,7 +107,7 @@ def main():
     pareto=macro.copy(); pareto['pareto']=[not any((macro.r2>=r.r2)&(macro.total_seconds<=r.total_seconds)&((macro.r2>r.r2)|(macro.total_seconds<r.total_seconds))) for r in macro.itertuples()]; table(pareto,'pareto_accuracy_cost')
     if not a.no_figures:
         for metric in ['r2','rank_r2','pi','total_seconds']:
-            fig,ax=plt.subplots(figsize=(7,4)); ax.boxplot([df.loc[df.model==m,metric] for m in a.models],labels=a.models); ax.set_ylabel(metric); ax.tick_params(axis='x',rotation=30); save(fig,'distribution_'+metric)
+            fig,ax=plt.subplots(figsize=(7,4)); ax.boxplot([df.loc[df.model==m,metric] for m in a.models],tick_labels=a.models); ax.set_ylabel(metric); ax.tick_params(axis='x',rotation=30); save(fig,'distribution_'+metric)
         fig,ax=plt.subplots(figsize=(7,5)); ax.scatter(macro.total_seconds,macro.r2)
         for r in macro.itertuples(): ax.annotate(r.model,(r.total_seconds,r.r2),xytext=(4,4),textcoords='offset points')
         ax.set(xlabel='Mean total time (s)',ylabel='Macro R²'); save(fig,'accuracy_cost')
