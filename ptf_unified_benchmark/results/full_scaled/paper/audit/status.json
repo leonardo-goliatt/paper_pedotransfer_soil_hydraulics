@@ -1,9 +1,9 @@
 {
-  "expected": 396,
-  "valid": 0,
-  "missing": 396,
-  "invalid": 0,
-  "configs": 0,
+  "expected": 264,
+  "valid": 220,
+  "missing": 44,
+  "invalid": 110,
+  "configs": 1,
   "outer_exact_X_audit": true,
   "inner_and_early_stopping_audit": "not available in v4 JSON"
 }
